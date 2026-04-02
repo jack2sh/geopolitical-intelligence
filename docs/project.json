@@ -1,0 +1,8 @@
+{
+  "project_type": "web",
+  "sub_project_type": "",
+  "name": "HarmonyOS Log Analyzer",
+  "app_slug": "harmonyos-log-analyzer",
+  "version_description": "Built full-stack log analysis system",
+  "preview_type": "pc"
+}

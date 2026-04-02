@@ -1,0 +1,27 @@
+[
+  {
+    "pageKey": "Dashboard",
+    "title": "Dashboard",
+    "url": "/"
+  },
+  {
+    "pageKey": "Clusters",
+    "title": "Clusters",
+    "url": "/clusters"
+  },
+  {
+    "pageKey": "LogsList",
+    "title": "Logs List",
+    "url": "/logs"
+  },
+  {
+    "pageKey": "LogUpload",
+    "title": "Log Upload",
+    "url": "/logs/upload"
+  },
+  {
+    "pageKey": "RulesConfig",
+    "title": "Rules Config",
+    "url": "/rules"
+  }
+]

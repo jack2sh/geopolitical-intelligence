@@ -1,0 +1,95 @@
+// Prisma Schema for HarmonyOS Arm64 Reset Log Analyzer
+// PostgreSQL database with TypeScript ORM
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Log metadata table
+model LogMetadata {
+  id           String   @id @default(cuid())
+  fileName     String   @map("file_name")
+  filePath     String   @map("file_path")
+  fileSize     BigInt   @map("file_size")
+  deviceModel  String?  @map("device_model")
+  deviceSn     String?  @map("device_sn")
+  osVersion    String?  @map("os_version")
+  resetTime    DateTime? @map("reset_time")
+  resetType    String?  @map("reset_type")
+  status       String   @default("pending") // pending, processing, success, failed
+  errorMessage String?  @map("error_message")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  analysisResult AnalysisResult?
+
+  @@map("t_log_metadata")
+}
+
+// Rule configuration table
+model RuleConfig {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  type      String   // keyword, regex, field
+  pattern   String
+  category  String
+  priority  Int      @default(0)
+  enabled   Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("t_rule_config")
+}
+
+// Analysis result table
+model AnalysisResult {
+  id           String   @id @default(cuid())
+  logId        String   @unique @map("log_id")
+  rootCause    String?  @map("root_cause")
+  clusterId    String?  @map("cluster_id")
+  similarCount Int      @default(0) @map("similar_count")
+  errorTags    String[] @map("error_tags")
+  matchedRules String[] @map("matched_rules")
+  context      Json?
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  logMetadata LogMetadata @relation(fields: [logId], references: [id], onDelete: Cascade)
+
+  @@map("t_analysis_result")
+}
+
+// Issue cluster table
+model IssueCluster {
+  id               String   @id @default(cuid())
+  fingerprint      String   @unique
+  category         String
+  description      String
+  count            Int      @default(1)
+  firstSeen        DateTime @default(now()) @map("first_seen")
+  lastSeen         DateTime @default(now()) @map("last_seen")
+  affectedVersions String[] @map("affected_versions")
+  affectedDevices  String[] @map("affected_devices")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  @@map("t_issue_cluster")
+}
+
+// Analysis task table (for async processing)
+model AnalysisTask {
+  id        String   @id @default(cuid())
+  logId     String   @map("log_id")
+  taskType  String   @map("task_type") // rule_analysis, agent_analysis
+  status    String   @default("pending") // pending, processing, success, failed
+  result    Json?
+  error     String?
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("t_analysis_task")
+}
